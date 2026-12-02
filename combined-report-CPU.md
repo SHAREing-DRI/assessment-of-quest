@@ -563,6 +563,34 @@ We have below the different scaling data
 |                64 |     1 |    15.7298 |                  0.397247 |
 
 All scaling data is the same as above but we now see better scaling allocating
-only 1 MPI rank for the whole node with 64 threads assigned. We can see this in the strong scaling plot below
+only 1 MPI rank for the whole node with 64 threads assigned. We can see this in
+the strong scaling plot below.
+
+<img src='images/intranode-tailor.png' width=500 alt="Intranode tailoring performance"/>
+
+Hence, the high-level intra-node metrics do not change but we can see more
+favourable scaling for the high core counts. As our intra-node configuration
+has changed, we can also now investigate the high-level inter-node analysis to
+see if this has any impact.
+
+## Inter-node
+
+Updated inter-node data
+
+|   # Nodes |   Time (s) | Relative problem size |   Parallel efficiency (%) |
+|----------:|-----------:|----------------------:|--------------------------:|
+|         1 |   16.0722  | 1.0                   |                 1         |
+|         2 |    8.75535 | 1.0                   |                 0.91785   |
+|         4 |    5.26717 | 1.0                   |                 0.762848  |
+|         8 |    2.5946  | 1.0                   |                 0.77431   |
 
 
+<img src='images/internode-tailor.png' width=500 alt="Internode tailoring performance"/>
+
+# Lower-level core analysis
+
+## Roofline analysis
+
+<img src='images/roofline-quest.png' width=500 alt="Full node roofline"/>
+
+## Cache hierarchies

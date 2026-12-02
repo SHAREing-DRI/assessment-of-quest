@@ -547,9 +547,17 @@ we are using, namely, DINE2. We can explore for the CPU variant:
 * Core - we return to this
 * Intra-node - the allocation of ranks and threads can be investigated as we
   have been advised to allocate 1 rank per NUMA domain
-* Inter-node - the system is small and so we doubt any meaningful gains can be found here
+* Inter-node - the system is small so we have limited control over node
+  location on switches
 
 ## Intra-node
+
+In the high-level assessment we followed the submitters advice of allocating 1
+rank per NUMA domain if NUMA awareness is switched on (which it is) or 1 rank
+per socket. In the case of the nodes on DINE2, a socket is equivalent to a NUMA
+domain. However, we have further controls such as allocating a single MPI rank
+to the full node and scaling up the number of threads, for which we have the
+strong scaling data listed below.
 
 We have below the different scaling data
 |   # Cores/threads | Ranks |   Time (s) |   Parallel efficiency (%) |
@@ -562,20 +570,28 @@ We have below the different scaling data
 |                32 |     1 |    26.5177 |                  0.471278 |
 |                64 |     1 |    15.7298 |                  0.397247 |
 
-All scaling data is the same as above but we now see better scaling allocating
-only 1 MPI rank for the whole node with 64 threads assigned. We can see this in
-the strong scaling plot below.
+All scaling data is the same as in the high-level, intra-node analysis but we
+now see better scaling allocating only 1 MPI rank for the whole node with 64
+threads assigned. We can see this in the strong scaling plot below which
+demonstrates more favourable scaling.
 
 <img src='images/intranode-tailor.png' width=500 alt="Intranode tailoring performance"/>
 
-Hence, the high-level intra-node metrics do not change but we can see more
-favourable scaling for the high core counts. As our intra-node configuration
-has changed, we can also now investigate the high-level inter-node analysis to
-see if this has any impact.
+The 60% and 80% critical points do not change, hence the high-level intra-node
+metrics do not change but we can see more favourable scaling for the high core
+counts. As our intra-node configuration has changed, we can also now
+investigate the high-level inter-node analysis to see if this has any impact.
 
 ## Inter-node
 
-Updated inter-node data
+Repeating the inter-node analysis with this updated intra-node configuration we
+a different scaling pattern. The parallel efficiency drops off more quickly
+than with the original intra-node configuration but we no longer need to
+increase the problem size at 8 nodes. We maintain, however, that the need
+increase the problem size in the original inter-node analysis appears to be
+artificial, i.e., the code's behaviour is not the same as the smaller core
+runs. Whereas, for this new intra-node configuration, this issue appears to be
+resolved.
 
 |   # Nodes |   Time (s) | Relative problem size |   Parallel efficiency (%) |
 |----------:|-----------:|----------------------:|--------------------------:|
@@ -584,13 +600,90 @@ Updated inter-node data
 |         4 |    5.26717 | 1.0                   |                 0.762848  |
 |         8 |    2.5946  | 1.0                   |                 0.77431   |
 
+The inter-node scaling data is likewise presented in the figure below. We can
+now scale the same problem size up to more nodes (i.e., the total 8 available)
+without having the increase the problem size.
 
 <img src='images/internode-tailor.png' width=500 alt="Internode tailoring performance"/>
 
+We have investigated tailoring for the intra-node and inter-node. We could
+continue with a core-level tailoring, however, the code already comes with
+multiple suggested optimisations so we leave this for future analyses.
+
 # Lower-level core analysis
+
+From the high-level metrics we noted that the single core behaviour is a
+potential performance issue. We here structure our lower-level analyses to
+identify the possible causes.
+
+To begin investigataing why our compute rate is lower than the potential peak,
+we ask: are we hitting the memory bandwidth, or are we hitting some artificial
+ceiling of compute performance? In short, is our data streaming a bottleneck,
+or are their inefficiencies in our kernels? A way of making some progress with
+this question is through a roofline analysis, we show in the next section.
 
 ## Roofline analysis
 
+To gather the data for the roofline model, we need data on the hardware we are
+using and to observe data on the code. To do this we use LIKWID once more with
+the following commands:
+
+```bash
+likwid-bench -t peakflops -W N:1536kB:64
+
+likwid-bench -t load -W N:2GB:64
+
+likwid-perfctr -C E:N:64 -g MEM_DP ./qft 29
+```
+
+We can pipe the results of these commands to plain text files. The commands give us:
+
+1. `peakflops` - the peak double-precision, scalar floating point operations per second
+2. `load` - the peak memory bandwidth of the chip
+3. `MEM_DP` - both the memory bandwidth and operational intensity of the application
+
+The first two give us the necessary data to construct the roofline model of our
+hardware, whilst the second two data points give us the coordinates of the
+application in relation to this hardware model.
+
+**N.B.** Whilst to this point we refer to our core-level analysis as *single
+core*, here we actually perform this as a full node run as this is really the
+most accurate run for the roofline analysis to be meaningful, otherwise we do
+not get accurate results for the memory bandwidth.
+
 <img src='images/roofline-quest.png' width=500 alt="Full node roofline"/>
 
+We can see in the roofline figure above that, whilst QuEST sits under the
+memory-bound portion of the roof, it stil is not entirely memory bound, i.e.,
+it does not lie on the roof. Instead, it appears to be hitting some artificial
+roofline. We can then ask the question, if the code appears to be hitting an
+aritificial roof under the memory-bound roof, is the cache hierarchy limiting
+our data streaming into the core?
+
 ## Cache hierarchies
+
+We are building up data and to this point have investigated the floating point
+efficiency, as well as the bandwidth from main memory. We want to explore the
+cache hierarchy for inefficiencies and so we approach this by stepping up from
+main memory through the cache levels, beginning with Level 3 (L3).
+
+Using the command
+```bash
+likwid-mpirun -np 1 -mpi openmpi -nperdomain N:1 -t 64 -g L3CACHE -d ./qft 29
+```
+we get the following output
+```bash
++---------------------------+-------------+-----------+-----------+-----------+-----------+-----------+-----------+
+|           Metric          |     Sum     |    Min    |    Max    |    Avg    |  %ile 25  |  %ile 50  |  %ile 75  |
++---------------------------+-------------+-----------+-----------+-----------+-----------+-----------+-----------+
+|  Runtime (RDTSC) [s] STAT |   2020.1856 |   31.5654 |   31.5654 |   31.5654 |   31.5654 |   31.5654 |   31.5654 |
+| Runtime unhalted [s] STAT |   2381.2020 |   36.9994 |   38.0437 |   37.2063 |   37.1862 |   37.1961 |   37.2032 |
+|      Clock [MHz] STAT     | 166060.1239 | 2592.4759 | 2609.6932 | 2594.6894 | 2594.4932 | 2594.5513 | 2594.6075 |
+|          CPI STAT         |     47.3649 |    0.7277 |    0.7453 |    0.7401 |    0.7400 |    0.7403 |    0.7405 |
+|    L3 request rate STAT   |      0.0507 |    0.0007 |    0.0009 |    0.0008 |    0.0008 |    0.0008 |    0.0008 |
+|     L3 miss rate STAT     |      0.0449 |    0.0007 |    0.0008 |    0.0007 |    0.0007 |    0.0007 |    0.0007 |
+|     L3 miss ratio STAT    |     59.0094 |    0.8832 |    0.9267 |    0.9220 |    0.9216 |    0.9221 |    0.9249 |
++---------------------------+-------------+-----------+-----------+-----------+-----------+-----------+-----------+
+```
+Immediately we see a very high L3 miss ratio averaging about 92% which could be
+a reason for inefficient data streaming from memory through cache levels.

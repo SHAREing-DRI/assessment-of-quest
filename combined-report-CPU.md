@@ -552,3 +552,17 @@ we are using, namely, DINE2. We can explore for the CPU variant:
 ## Intra-node
 
 We have below the different scaling data
+|   # Cores/threads | Ranks |   Time (s) |   Parallel efficiency (%) |
+|------------------:|------:|-----------:|--------------------------:|
+|                 1 |     1 |   399.911  |                  1        |
+|                 2 |     1 |   205.886  |                  0.971195 |
+|                 4 |     1 |   106.072  |                  0.942546 |
+|                 8 |     1 |    60.8454 |                  0.821572 |
+|                16 |     1 |    36.7202 |                  0.680673 |
+|                32 |     1 |    26.5177 |                  0.471278 |
+|                64 |     1 |    15.7298 |                  0.397247 |
+
+All scaling data is the same as above but we now see better scaling allocating
+only 1 MPI rank for the whole node with 64 threads assigned. We can see this in the strong scaling plot below
+
+

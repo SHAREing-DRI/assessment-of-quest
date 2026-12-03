@@ -1,12 +1,9 @@
 
 ---
-License: Copyright © 2026 Durham University, SHAREing Project, MIT Licensed
-Creator: Andrew Naden
-Contributors: Andrew Naden; Ananya Gangopadhyay
-Summary: Pre-assessment report of QuEST (CPU)
+Summary: Performance assessment report of QuEST (CPU)
 ---
 
-# <img src='./images/logo.svg' width=90 style="vertical-align:middle" alt="SHAREing logo"/> SHAREing: Pre-assessment report template
+# <img src='./images/logo.svg' width=90 style="vertical-align:middle" alt="SHAREing logo"/> SHAREing: Pre-assessment report of QuEST (CPU)
 
 A external submission of [QuEST](https://quest.qtechtheory.org/) (Github [here](https://github.com/QuEST-Kit/QuEST/tree/main)), version `v.4.3.0` using the `qft` benchmark (specified in the GitHub issue [here](https://github.com/QuEST-Kit/QuEST/pull/726)) was made on the 20th of August 2026 to the SHAREing team at Durham.
 
@@ -269,14 +266,7 @@ No further comments.
 
 The submitted program suitable to proceed to a high-level assessment.
 
----
-License: Copyright © 2026 Durham University, SHAREing Project, MIT Licensed
-Creator: Emily Wilkinson
-Contributors: Emily Wilkinson, Ananya Gangopadhyay
-Summary: High-level assessment report of QuEST
----
-
-# <img src='./images/logo.svg' width=90 style="vertical-align:middle" alt="SHAREing logo"/>SHAREing: High-level performance assessment report template
+# <img src='./images/logo.svg' width=90 style="vertical-align:middle" alt="SHAREing logo"/>SHAREing: High-level performance assessment report of QuEST (CPU)
 
 As recommended in the [pre-assessment](pre-assessment-report.md), the high-level assessment was performed by Thomas Flynn between the 15/10/26 and 28/10/26.
 

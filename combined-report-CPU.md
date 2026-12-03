@@ -1,9 +1,5 @@
 
----
-Summary: Performance assessment report of QuEST (CPU)
----
-
-# <img src='./images/logo.svg' width=90 style="vertical-align:middle" alt="SHAREing logo"/> SHAREing: Pre-assessment report of QuEST (CPU)
+# <img src='./images/logo.svg' width=90 style="vertical-align:middle" alt="SHAREing logo"/> SHAREing: Performance assessment report of QuEST (CPU)
 
 A external submission of [QuEST](https://quest.qtechtheory.org/) (Github [here](https://github.com/QuEST-Kit/QuEST/tree/main)), version `v.4.3.0` using the `qft` benchmark (specified in the GitHub issue [here](https://github.com/QuEST-Kit/QuEST/pull/726)) was made on the 20th of August 2026 to the SHAREing team at Durham.
 
